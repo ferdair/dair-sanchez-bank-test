@@ -1,4 +1,13 @@
-import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { 
+  Component, 
+  OnInit, 
+  signal, 
+  computed, 
+  inject, 
+  ChangeDetectionStrategy, 
+  ChangeDetectorRef,
+  HostListener 
+} from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../../../core/services/product.service';
@@ -59,10 +68,13 @@ export class ProductListComponent implements OnInit {
     return this.filteredProducts().slice(start, start + this.pageSize());
   });
 
+  @HostListener('window:click')
+  onWindowClick(): void {
+    this.activeMenuId.set(null);
+  }
+
   ngOnInit(): void {
     this.loadProducts();
-    // Close dropdown on click outside
-    window.addEventListener('click', () => this.activeMenuId.set(null));
   }
 
   loadProducts(): void {

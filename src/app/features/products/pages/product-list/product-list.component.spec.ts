@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
 import { ProductService } from '../../../../core/services/product.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -72,4 +72,90 @@ describe('ProductListComponent', () => {
     expect(component.showDeleteModal()).toBe(true);
     expect(component.productToDelete()).toEqual(product);
   });
+
+  it('should close delete modal', () => {
+    component.showDeleteModal.set(true);
+    component.closeDeleteModal();
+    expect(component.showDeleteModal()).toBe(false);
+    expect(component.productToDelete()).toBeNull();
+  });
+
+  it('should confirm delete and reload products', fakeAsync(() => {
+    const product = { id: '1', name: 'Test' } as any;
+    component.productToDelete.set(product);
+    const toastServiceMock = (component as any).toastService;
+    const successSpy = jest.spyOn(toastServiceMock, 'success');
+    const loadSpy = jest.spyOn(component, 'loadProducts');
+    
+    component.confirmDelete();
+    
+    expect(productServiceMock.deleteProduct).toHaveBeenCalledWith('1');
+    expect(successSpy).toHaveBeenCalledWith('Producto eliminado correctamente');
+    expect(loadSpy).toHaveBeenCalled();
+    expect(component.showDeleteModal()).toBe(false);
+  }));
+
+  it('should handle pagination controls', () => {
+    component.products.set(Array.from({ length: 15 }, (_, i) => ({ id: `${i}`, name: `P${i}` } as any)));
+    component.pageSize.set(5);
+    
+    expect(component.totalPages()).toBe(3);
+    
+    component.nextPage();
+    expect(component.currentPage()).toBe(2);
+    
+    component.prevPage();
+    expect(component.currentPage()).toBe(1);
+    
+    component.goToPage(3);
+    expect(component.currentPage()).toBe(3);
+    
+    component.onPageSizeChange(10);
+    expect(component.pageSize()).toBe(10);
+    expect(component.currentPage()).toBe(1);
+  });
+
+  it('should toggle menu and stop propagation', () => {
+    const event = { stopPropagation: jest.fn() } as any;
+    component.toggleMenu('1', event);
+    expect(component.activeMenuId()).toBe('1');
+    expect(event.stopPropagation).toHaveBeenCalled();
+    
+    component.toggleMenu('1', event);
+    expect(component.activeMenuId()).toBeNull();
+  });
+
+  it('should detect external images', () => {
+    expect(component.isExternalImage('http://test.com/img.png')).toBe(true);
+    expect(component.isExternalImage('https://test.com/img.png')).toBe(true);
+    expect(component.isExternalImage('local.png')).toBe(false);
+    expect(component.isExternalImage(null)).toBe(false);
+  });
+
+  it('should track failed logos', () => {
+    component.handleImageError('id1');
+    expect(component.failedLogos().has('id1')).toBe(true);
+  });
+
+  it('should close menu on window click', () => {
+    component.activeMenuId.set('1');
+    window.dispatchEvent(new Event('click'));
+    expect(component.activeMenuId()).toBeNull();
+  });
+
+  it('should handle onSearchChange', () => {
+    component.currentPage.set(5);
+    component.onSearchChange('test');
+    expect(component.searchQuery()).toBe('test');
+    expect(component.currentPage()).toBe(1);
+  });
+
+  it('should handle loadProducts error', fakeAsync(() => {
+    productServiceMock.getProducts.mockReturnValue(throwError(() => new Error('API Error')));
+    
+    component.loadProducts();
+    tick(1000);
+    
+    expect(component.loading()).toBe(false);
+  }));
 });
