@@ -1,0 +1,136 @@
+<div class="products container">
+  <div class="products__header">
+    <input 
+      type="text" 
+      class="input products__search" 
+      placeholder="Search..." 
+      [ngModel]="searchQuery()"
+      (ngModelChange)="onSearchChange($event)"
+    />
+    <a routerLink="/products/form" class="btn btn--primary">Agregar</a>
+  </div>
+
+  <div class="products__card">
+    <div class="products__content">
+      <table class="products__table">
+        <thead>
+          <tr>
+            <th>Logo</th>
+            <th>Nombre del producto</th>
+            <th>
+              <div class="info-wrapper">
+                Descripción
+                <i class="info-icon">i
+                  <span class="tooltip">Detalle extendido de las características del producto financiero.</span>
+                </i>
+              </div>
+            </th>
+            <th>
+              <div class="info-wrapper">
+                Fecha de liberación
+                <i class="info-icon">i
+                  <span class="tooltip">Fecha en la que el producto estará disponible para el público.</span>
+                </i>
+              </div>
+            </th>
+            <th>
+              <div class="info-wrapper">
+                Fecha de reestructuración
+                <i class="info-icon">i
+                  <span class="tooltip">Fecha programada para la revisión y posible actualización de términos.</span>
+                </i>
+              </div>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr>
+                @for (j of [1,2,3,4,5,6]; track j) {
+                  <td><app-skeleton></app-skeleton></td>
+                }
+              </tr>
+            }
+          } @else {
+            @for (product of pagedProducts(); track product.id) {
+              <tr class="products__table-row">
+                <td data-label="Logo">
+                  @if (isExternalImage(product.logo) && !failedLogos().has(product.id)) {
+                    <img [ngSrc]="product.logo" [alt]="product.name" width="40" height="40" class="products__logo" (error)="handleImageError(product.id)">
+                  } @else {
+                    <div class="products__logo-placeholder" [title]="product.name">{{ product.name.charAt(0) }}</div>
+                  }
+                </td>
+                <td data-label="Nombre">{{ product.name }}</td>
+                <td data-label="Descripción">{{ product.description }}</td>
+                <td data-label="Fecha de liberación">{{ product.date_release | date:'dd/MM/yyyy' }}</td>
+                <td data-label="Fecha de revisión">{{ product.date_revision | date:'dd/MM/yyyy' }}</td>
+                <td class="products__actions">
+                  <div class="dropdown">
+                    <button class="products__menu-btn" (click)="toggleMenu(product.id, $event)">⋮</button>
+                    @if (activeMenuId() === product.id) {
+                      <div class="dropdown__menu">
+                        <a [routerLink]="['/products/edit', product.id]" class="dropdown__item">Editar</a>
+                        <button class="dropdown__item dropdown__item--danger" (click)="openDeleteModal(product)">Eliminar</button>
+                      </div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="products__no-results">No se encontraron productos.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="products__footer">
+      <span class="products__total">{{ filteredProducts().length }} Resultados</span>
+      
+      <div class="products__pagination-controls">
+        <button 
+          class="btn btn--secondary products__page-btn" 
+          [disabled]="currentPage() === 1"
+          (click)="prevPage()"
+        >Anterior</button>
+        
+        <div class="products__page-numbers">
+          @for (page of pages(); track page) {
+            <button 
+              class="products__page-number" 
+              [class.products__page-number--active]="currentPage() === page"
+              (click)="goToPage(page)"
+            >{{ page }}</button>
+          }
+        </div>
+        
+        <span class="products__page-mobile">Pág. {{ currentPage() }} / {{ totalPages() }}</span>
+
+        <button 
+          class="btn btn--secondary products__page-btn" 
+          [disabled]="currentPage() === totalPages()"
+          (click)="nextPage()"
+        >Siguiente</button>
+      </div>
+
+      <div class="products__pagination">
+        <select [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)" class="products__page-select">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (showDeleteModal()) {
+  <app-modal (confirmed)="confirmDelete()" (cancelled)="closeDeleteModal()">
+    <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ productToDelete()?.name }}</strong>?</p>
+  </app-modal>
+}
