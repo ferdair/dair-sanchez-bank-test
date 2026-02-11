@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { 
   ReactiveFormsModule, 
-  FormBuilder, 
+  NonNullableFormBuilder,
+  FormControl,
   FormGroup, 
   Validators, 
   AbstractControl, 
@@ -11,28 +12,39 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../../../../core/services/product.service';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { catchError, map, of, first, Observable } from 'rxjs';
+import { catchError, map, of, first, Observable, timer, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+interface ProductForm {
+  id: FormControl<string>;
+  name: FormControl<string>;
+  description: FormControl<string>;
+  logo: FormControl<string>;
+  date_release: FormControl<string>;
+  date_revision: FormControl<string>;
+}
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './product-form.component.html',
   styleUrl: './product-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductFormComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
+  private readonly nfb = inject(NonNullableFormBuilder);
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  productForm: FormGroup;
+  productForm: FormGroup<ProductForm>;
   isEdit = signal(false);
 
   constructor() {
-    this.productForm = this.fb.group({
+    this.productForm = this.nfb.group({
       id: ['', [
         Validators.required, 
         Validators.minLength(3), 
@@ -55,24 +67,23 @@ export class ProductFormComponent implements OnInit {
   }
 
   loadProductForEdit(id: string): void {
-    // In a real app we might fetch the specific product
-    // For now we'll mock or the requirements imply editing is possible
-    this.productService.getProducts().subscribe(products => {
-      const prod = products.find(p => p.id === id);
-      if (prod) {
-        // Format dates for input type="date" (YYYY-MM-DD)
-        const formatted = {
-          ...prod,
-          date_release: prod.date_release.split('T')[0],
-          date_revision: prod.date_revision.split('T')[0]
-        };
-        this.productForm.patchValue(formatted);
-        this.productForm.get('id')?.disable();
-      }
-    });
+    this.productService.getProducts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(products => {
+        const prod = products.find(p => p.id === id);
+        if (prod) {
+          const formatted = {
+            ...prod,
+            date_release: prod.date_release.split('T')[0],
+            date_revision: prod.date_revision.split('T')[0]
+          };
+          this.productForm.patchValue(formatted);
+          this.productForm.get('id')?.disable();
+        }
+      });
   }
 
-  isInvalid(controlName: string): boolean {
+  isInvalid(controlName: keyof ProductForm): boolean {
     const control = this.productForm.get(controlName);
     return !!(control && control.invalid && (control.dirty || control.touched));
   }
@@ -109,29 +120,30 @@ export class ProductFormComponent implements OnInit {
   }
 
   onReset(): void {
-    if (!this.isEdit()) {
-      this.productForm.reset();
-    } else {
-      const currentId = this.productForm.get('id')?.value;
-      this.productForm.reset();
+    const currentId = this.productForm.get('id')?.value || '';
+    this.productForm.reset();
+    
+    if (this.isEdit()) {
       this.productForm.patchValue({ id: currentId });
       this.productForm.get('id')?.disable();
     }
   }
 
   // Validators
-  private idValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+  private idValidator(control: AbstractControl<string>): Observable<ValidationErrors | null> {
     if (this.isEdit()) return of(null);
     if (!control.value) return of(null);
 
-    return this.productService.verifyProductId(control.value).pipe(
-      map(exists => (exists ? { duplicatedId: true } : null)),
-      catchError(() => of(null)),
-      first()
+    return timer(500).pipe(
+      switchMap(() => this.productService.verifyProductId(control.value).pipe(
+        map(exists => (exists ? { duplicatedId: true } : null)),
+        catchError(() => of(null)),
+        first()
+      ))
     );
   }
 
-  private dateReleaseValidator(control: AbstractControl): ValidationErrors | null {
+  private dateReleaseValidator(control: AbstractControl<string>): ValidationErrors | null {
     if (!control.value) return null;
     const today = new Date();
     today.setHours(0, 0, 0, 0);

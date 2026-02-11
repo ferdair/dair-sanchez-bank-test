@@ -133,7 +133,7 @@ describe('ProductFormComponent', () => {
     
     component.onReset();
     
-    expect(component.productForm.get('name')?.value).toBeNull();
+    expect(component.productForm.get('name')?.value).toBe('');
     expect(component.productForm.get('id')?.value).toBe('fixed-id');
     expect(component.productForm.get('id')?.disabled).toBe(true);
   });
@@ -142,7 +142,7 @@ describe('ProductFormComponent', () => {
     component.isEdit.set(false);
     component.productForm.get('name')?.setValue('Test');
     component.onReset();
-    expect(component.productForm.get('name')?.value).toBeNull();
+    expect(component.productForm.get('name')?.value).toBe('');
   });
 
   it('should load product on init if id present in route', () => {
@@ -161,7 +161,7 @@ describe('ProductFormComponent', () => {
     const control = component.productForm.get('id');
     control?.setValue('some-id');
     
-    tick();
+    tick(500);
     expect(control?.errors).toBeNull();
   }));
 
@@ -170,7 +170,7 @@ describe('ProductFormComponent', () => {
     const control = component.productForm.get('id');
     control?.setValue('duplicate');
     
-    tick(); // Wait for async validator
+    tick(500);
     
     expect(control?.errors?.['duplicatedId']).toBe(true);
   }));
