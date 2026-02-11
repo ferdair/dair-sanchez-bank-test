@@ -1,0 +1,19 @@
+.main-header {
+  background-color: var(--color-white);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: center;
+}
+.main-header__content {
+  text-align: center;
+}
+.main-header__link {
+  text-decoration: none;
+}
+.main-header__title {
+  color: var(--color-secondary);
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  cursor: pointer;
+}
