@@ -64,7 +64,8 @@
               "buildTarget": "dair-sanchez-bank-test:build:production"
             },
             "development": {
-              "buildTarget": "dair-sanchez-bank-test:build:development"
+              "buildTarget": "dair-sanchez-bank-test:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
