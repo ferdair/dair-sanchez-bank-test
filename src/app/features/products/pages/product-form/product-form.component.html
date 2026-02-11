@@ -1,0 +1,112 @@
+<div class="product-form container">
+  <h2 class="product-form__title">{{ isEdit() ? 'Editar Producto' : 'Formulario de Registro' }}</h2>
+  <hr class="product-form__divider">
+
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form__form">
+    <div class="product-form__grid">
+      <!-- ID -->
+      <div class="product-form__field">
+        <label class="product-form__label">ID</label>
+        <input 
+          type="text" 
+          formControlName="id" 
+          class="input" 
+          [class.input--error]="isInvalid('id')"
+          [readOnly]="isEdit()"
+        />
+        @if (isInvalid('id')) {
+          <div class="product-form__error">
+            @if (productForm.get('id')?.errors?.['required']) { <span>ID es requerido!</span> }
+            @if (productForm.get('id')?.errors?.['minlength']) { <span>Mínimo 3 caracteres!</span> }
+            @if (productForm.get('id')?.errors?.['maxlength']) { <span>Máximo 10 caracteres!</span> }
+            @if (productForm.get('id')?.errors?.['duplicatedId']) { <span>ID ya existe!</span> }
+          </div>
+        }
+      </div>
+
+      <!-- Name -->
+      <div class="product-form__field">
+        <label class="product-form__label">Nombre</label>
+        <input 
+          type="text" 
+          formControlName="name" 
+          class="input" 
+          [class.input--error]="isInvalid('name')"
+        />
+        @if (isInvalid('name')) {
+          <div class="product-form__error">
+            @if (productForm.get('name')?.errors?.['required']) { <span>Nombre es requerido!</span> }
+            @if (productForm.get('name')?.errors?.['minlength']) { <span>Mínimo 5 caracteres!</span> }
+            @if (productForm.get('name')?.errors?.['maxlength']) { <span>Máximo 100 caracteres!</span> }
+          </div>
+        }
+      </div>
+
+      <!-- Description -->
+      <div class="product-form__field">
+        <label class="product-form__label">Descripción</label>
+        <input 
+          type="text" 
+          formControlName="description" 
+          class="input" 
+          [class.input--error]="isInvalid('description')"
+        />
+        @if (isInvalid('description')) {
+          <div class="product-form__error">
+            @if (productForm.get('description')?.errors?.['required']) { <span>Descripción es requerida!</span> }
+            @if (productForm.get('description')?.errors?.['minlength']) { <span>Mínimo 10 caracteres!</span> }
+            @if (productForm.get('description')?.errors?.['maxlength']) { <span>Máximo 200 caracteres!</span> }
+          </div>
+        }
+      </div>
+
+      <!-- Logo -->
+      <div class="product-form__field">
+        <label class="product-form__label">Logo</label>
+        <input 
+          type="text" 
+          formControlName="logo" 
+          class="input" 
+          [class.input--error]="isInvalid('logo')"
+        />
+        @if (isInvalid('logo')) {
+          <div class="product-form__error">Logo es requerido!</div>
+        }
+      </div>
+
+      <!-- Release Date -->
+      <div class="product-form__field">
+        <label class="product-form__label">Fecha Liberación</label>
+        <input 
+          type="date" 
+          formControlName="date_release" 
+          class="input" 
+          [class.input--error]="isInvalid('date_release')"
+          (change)="updateRevisionDate()"
+        />
+        @if (isInvalid('date_release')) {
+          <div class="product-form__error">
+            @if (productForm.get('date_release')?.errors?.['required']) { <span>Fecha es requerida!</span> }
+            @if (productForm.get('date_release')?.errors?.['pastDate']) { <span>Fecha debe ser igual o mayor a hoy!</span> }
+          </div>
+        }
+      </div>
+
+      <!-- Revision Date -->
+      <div class="product-form__field">
+        <label class="product-form__label">Fecha Revisión</label>
+        <input 
+          type="date" 
+          formControlName="date_revision" 
+          class="input" 
+          readOnly
+        />
+      </div>
+    </div>
+
+    <div class="product-form__actions">
+      <button type="button" class="btn btn--secondary" (click)="onReset()">Reiniciar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="productForm.invalid || productForm.pending">Enviar</button>
+    </div>
+  </form>
+</div>
