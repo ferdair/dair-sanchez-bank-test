@@ -1,59 +1,72 @@
-# DairSanchezBankTest
+# Banco - Financial Products Management App
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.3.
+Esta es una aplicación moderna desarrollada en **Angular 21** para la gestión de productos financieros.
 
-## Development server
+---
 
-To start a local development server, run:
+## 📋 Requerimientos del Proyecto
 
+### Funcionales
+1. **Listado**: Tabla dinámica con búsqueda reactiva y paginación configurable (5, 10, 20 registros).
+2. **Registro/Edición**: Formulario con validaciones asíncronas (verificación de ID único) y cálculo automático de fechas.
+3. **Eliminación**: Flujo seguro con modal de confirmación y feedback mediante notificaciones toast.
+
+### Validaciones de Formulario
+- **ID**: 3-10 caracteres, validación asíncrona contra el servidor.
+- **Nombre**: 5-100 caracteres.
+- **Descripción**: 10-200 caracteres.
+- **Fecha de Liberación**: Debe ser igual o posterior a la fecha actual.
+- **Fecha de Revisión**: Se calcula automáticamente como 1 año exacto después de la fecha de liberación.
+
+---
+
+## 🛠️ Instrucciones de Ejecución
+
+### Requisitos Previos
+- **Node.js**: Versión 18 o superior recomendada.
+- **Backend API**: La aplicación espera que la API esté corriendo en `http://localhost:3002`. Asegúrate de tener el servidor de backend activo antes de iniciar.
+
+### Servidor de Desarrollo
+Para iniciar la aplicación localmente:
 ```bash
-ng serve
+npm install
+npm start
+```
+La aplicación estará disponible en `http://localhost:4200`.
+
+### Construcción para Producción
+Para compilar los artefactos de producción:
+```bash
+npm run build
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## 🧪 Pruebas Unitarias
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+El proyecto utiliza **Jest** como motor de pruebas, configurado para Angular.
 
+### Ejecutar Pruebas
 ```bash
-ng generate component component-name
+npm test
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
+### Modo Observación (Watch)
 ```bash
-ng generate --help
+npm run test:watch
 ```
 
-## Building
-
-To build the project run:
-
+### Reporte de Cobertura
+Para generar un reporte detallado de cobertura (mínimo requerido 70%):
 ```bash
-ng build
+npm run test:coverage
 ```
+El reporte se generará en la carpeta `/coverage/lcov-report/index.html`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## 🏗️ Estructura del Proyecto
+- `src/app/core`: Servicios globales, interceptores y modelos de dominio.
+- `src/app/shared`: Componentes reutilizables (Modals, Skeletons, Toasts) y servicios compartidos.
+- `src/app/features`: Módulos de funcionalidades principales (Product List, Product Form).
+- `src/environments`: Configuración de URLs de API por entorno.
