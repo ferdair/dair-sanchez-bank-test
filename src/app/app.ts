@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
-import { ToastComponent } from './shared/components/toast/toast.component';
+import { ToastComponent } from './shared/components';
 
 @Component({
   selector: 'app-root',
