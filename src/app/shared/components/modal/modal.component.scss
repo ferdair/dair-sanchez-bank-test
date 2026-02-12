@@ -1,3 +1,5 @@
+@use '../../../../styles.scss' as *;
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -9,18 +11,25 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  padding: var(--spacing-md);
 }
 
 .modal {
   background: white;
   padding: var(--spacing-xl);
   border-radius: var(--border-radius);
-  min-width: 300px;
+  width: 100%;
+  max-width: 300px;
   min-height: 200px;
   position: relative;
   box-shadow: var(--box-shadow);
   display: flex;
   flex-direction: column;
+
+  @include mobile {
+    padding: var(--spacing-md);
+    max-width: 90%;
+  }
 }
 
 .modal__close {

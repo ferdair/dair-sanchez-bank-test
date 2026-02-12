@@ -1,3 +1,5 @@
+@use '../../../../styles.scss' as *;
+
 .toast-container {
   position: fixed;
   top: 20px;
@@ -59,7 +61,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 768px) {
+@include mobile {
   .toast-container {
     top: auto;
     bottom: 20px;
