@@ -25,11 +25,24 @@
   box-shadow: var(--box-shadow);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 
   @include mobile {
     padding: var(--spacing-md);
-    max-width: 90%;
+    width: 95%;
+    max-width: 320px;
   }
+}
+
+.modal__container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+.modal__backdrop {
+  display: none; // Redundant as overlay handles it
 }
 
 .modal__close {
@@ -45,6 +58,7 @@
 .modal__content {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   margin-bottom: var(--spacing-lg);
@@ -58,17 +72,28 @@
   margin-left: calc(-1 * var(--spacing-xl));
   margin-right: calc(-1 * var(--spacing-xl));
   margin-bottom: var(--spacing-lg);
+
+  @include mobile {
+    margin-left: calc(-1 * var(--spacing-md));
+    margin-right: calc(-1 * var(--spacing-md));
+  }
 }
 
 .modal__footer {
   display: flex;
   justify-content: center;
   gap: var(--spacing-md);
+  flex-wrap: wrap;
 
   .btn {
     flex: 1;
-    padding: var(--spacing-md) var(--spacing-xl);
+    padding: var(--spacing-md);
     font-size: 14px;
     font-weight: 600;
+    min-width: 100px; // Standard global min-width fits in 236px content area
+
+    @media (max-width: 300px) {
+      flex: 1 1 100%; // Stack only on ultra-narrow screens
+    }
   }
 }

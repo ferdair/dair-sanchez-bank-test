@@ -144,8 +144,10 @@
   </div>
 </div>
 
-@if (showDeleteModal()) {
-  <app-modal (confirmed)="confirmDelete()" (cancelled)="closeDeleteModal()">
-    <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ productToDelete()?.name }}</strong>?</p>
-  </app-modal>
+@defer (when showDeleteModal(); prefetch on idle) {
+  @if (showDeleteModal()) {
+    <app-modal (confirmed)="confirmDelete()" (cancelled)="closeDeleteModal()">
+      <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ productToDelete()?.name }}</strong>?</p>
+    </app-modal>
+  }
 }

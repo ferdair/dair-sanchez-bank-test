@@ -58,6 +58,8 @@ body {
   transition: opacity 0.2s;
   text-decoration: none;
   font-size: 14px;
+  min-width: 100px;
+  min-height: 44px;
 
   &--primary {
     background-color: var(--color-primary);

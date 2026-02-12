@@ -1,22 +1,13 @@
-import { 
-  Component, 
-  OnInit, 
-  signal, 
-  computed, 
-  inject, 
-  ChangeDetectionStrategy, 
-  ChangeDetectorRef,
-  HostListener 
-} from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductService } from '../../../../core/services/product.service';
-import { Product } from '../../../../core/models/product.model';
-import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 import { RouterLink, Router } from '@angular/router';
-import { ModalComponent } from '../../../../shared/components/modal/modal.component';
-import { ToastService } from '../../../../shared/services/toast.service';
 import { forkJoin, timer } from 'rxjs';
+
+import { ProductService } from '../../../../core/services';
+import { Product } from '../../../../core/models';
+import { SkeletonComponent, ModalComponent } from '../../../../shared/components';
+import { ToastService } from '../../../../shared/services';
 
 @Component({
   selector: 'app-product-list',
