@@ -1,13 +1,17 @@
 <div class="modal-overlay" (click)="onClose()">
-  <div class="modal" (click)="$event.stopPropagation()">
-    <button class="modal__close" (click)="onClose()">&times;</button>
-    <div class="modal__content">
-      <ng-content></ng-content>
-    </div>
-    <hr class="modal__divider">
-    <div class="modal__footer">
-      <button class="btn btn--secondary" (click)="onCancel()">Cancelar</button>
-      <button class="btn btn--primary" (click)="onConfirm()">Confirmar</button>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__backdrop" (click)="onCancel()"></div>
+    <div class="modal__container">
+      <button class="modal__close" (click)="onClose()">&times;</button>
+      <div class="modal__content">
+        <h3 id="modal-title" class="visually-hidden">Confirmación de acción</h3>
+        <ng-content></ng-content>
+      </div>
+      <hr class="modal__divider">
+      <div class="modal__footer">
+        <button class="btn btn--secondary" (click)="onCancel()">Cancelar</button>
+        <button class="btn btn--primary" (click)="onConfirm()">Confirmar</button>
+      </div>
     </div>
   </div>
 </div>

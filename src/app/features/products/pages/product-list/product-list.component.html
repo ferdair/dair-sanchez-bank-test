@@ -6,6 +6,7 @@
       placeholder="Search..." 
       [ngModel]="searchQuery()"
       (ngModelChange)="onSearchChange($event)"
+      aria-label="Buscar productos por nombre o descripción"
     />
     <a routerLink="/products/form" class="btn btn--primary">Agregar</a>
   </div>
@@ -69,7 +70,12 @@
                 <td data-label="Fecha de revisión">{{ product.date_revision | date:'dd/MM/yyyy' }}</td>
                 <td class="products__actions">
                   <div class="dropdown">
-                    <button class="products__menu-btn" (click)="toggleMenu(product.id, $event)">⋮</button>
+                    <button 
+                      class="products__menu-btn" 
+                      (click)="toggleMenu(product.id, $event)"
+                      [attr.aria-label]="'Opciones para ' + product.name"
+                      [attr.aria-expanded]="activeMenuId() === product.id"
+                    >⋮</button>
                     @if (activeMenuId() === product.id) {
                       <div class="dropdown__menu">
                         <a [routerLink]="['/products/edit', product.id]" class="dropdown__item">Editar</a>
@@ -90,20 +96,22 @@
     </div>
 
     <div class="products__footer">
-      <span class="products__total">{{ filteredProducts().length }} Resultados</span>
+      <span class="products__total" aria-live="polite">{{ filteredProducts().length }} Resultados</span>
       
       <div class="products__pagination-controls">
-        <button 
-          class="btn btn--secondary products__page-btn" 
-          [disabled]="currentPage() === 1"
-          (click)="prevPage()"
-        >Anterior</button>
+          <button 
+            class="btn btn--secondary products__page-btn" 
+            [disabled]="currentPage() === 1"
+            (click)="prevPage()"
+            aria-label="Página anterior"
+          >Anterior</button>
         
         <div class="products__page-numbers">
           @for (page of pages(); track page) {
             <button 
               class="products__page-number" 
-              [class.products__page-number--active]="currentPage() === page"
+              [attr.aria-label]="'Ir a la página ' + page"
+              [attr.aria-current]="currentPage() === page ? 'page' : null"
               (click)="goToPage(page)"
             >{{ page }}</button>
           }
@@ -119,7 +127,14 @@
       </div>
 
       <div class="products__pagination">
-        <select [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)" class="products__page-select">
+        <label for="pageSize" class="visually-hidden">Productos por página</label>
+        <select 
+          id="pageSize"
+          [ngModel]="pageSize()" 
+          (ngModelChange)="onPageSizeChange($event)" 
+          class="products__page-select"
+          aria-label="Seleccionar cantidad de productos por página"
+        >
           <option [value]="5">5</option>
           <option [value]="10">10</option>
           <option [value]="20">20</option>
