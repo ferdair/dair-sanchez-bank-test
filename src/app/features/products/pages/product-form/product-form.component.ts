@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { 
   ReactiveFormsModule, 
@@ -9,9 +9,9 @@ import {
   AbstractControl, 
   ValidationErrors 
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ProductService } from '../../../../core/services/product.service';
-import { ToastService } from '../../../../shared/services/toast.service';
+import { Router } from '@angular/router';
+import { ProductService } from '../../../../core/services';
+import { ToastService } from '../../../../shared/services';
 import { catchError, map, of, first, Observable, timer, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -36,9 +36,11 @@ export class ProductFormComponent implements OnInit {
   private readonly nfb = inject(NonNullableFormBuilder);
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+
+  // Route parameter as Signal Input
+  id = input<string>();
 
   productForm: FormGroup<ProductForm>;
   isEdit = signal(false);
@@ -59,10 +61,10 @@ export class ProductFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
+    const currentId = this.id();
+    if (currentId) {
       this.isEdit.set(true);
-      this.loadProductForEdit(id);
+      this.loadProductForEdit(currentId);
     }
   }
 

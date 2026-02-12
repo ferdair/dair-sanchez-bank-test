@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { ProductFormComponent } from './product-form.component';
 import { ProductService } from '../../../../core/services/product.service';
 import { of, throwError } from 'rxjs';
-import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -145,11 +145,11 @@ describe('ProductFormComponent', () => {
     expect(component.productForm.get('name')?.value).toBe('');
   });
 
-  it('should load product on init if id present in route', () => {
-    const route = TestBed.inject(ActivatedRoute);
-    jest.spyOn(route.snapshot.paramMap, 'get').mockReturnValue('123');
+  it('should load product on init if id present', () => {
     const loadSpy = jest.spyOn(component, 'loadProductForEdit').mockImplementation();
     
+    fixture.componentRef.setInput('id', '123');
+    fixture.detectChanges();
     component.ngOnInit();
     
     expect(component.isEdit()).toBe(true);
